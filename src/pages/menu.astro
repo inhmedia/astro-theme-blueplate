@@ -1,0 +1,43 @@
+---
+/** Every menu on one page. It has its own print style, for paper menus. */
+import Courses from '../components/Courses.astro';
+import Jump from '../components/Jump.astro';
+import Key from '../components/Key.astro';
+import Base from '../layouts/Base.astro';
+import { getMenus } from '../lib/content';
+import { site } from '../lib/settings';
+import { list, tel } from '../lib/text';
+
+const menus = await getMenus();
+const phone = site.phone && (site.phoneShown ?? site.phone);
+const address = site.addressLine ?? `${site.address.street}, ${site.address.locality}`;
+const names = `${site.title} menu with prices: ${list(menus.map((menu) => menu.data.name))}.`;
+---
+
+<Base
+	title="Menu and prices"
+	description={menus.length && names.length <= 160 ? names : `The menu at ${site.title}.`}
+	menus={menus}
+	breadcrumbs={[{ name: site.title, path: '/' }, { name: 'Menu', path: '/menu/' }]}
+>
+	<div class="menu menu--page">
+		<div class="wrap">
+			<p class="menu__paper"><b>{site.title}</b> {[address, phone].filter(Boolean).join(', ')}</p>
+			<div class="menu__head">
+				<h1>Menu</h1>
+				<Key menus={menus} />
+			</div>
+			{menus.length > 1 && <Jump menus={menus} label="Menus on this page" />}
+			{menus.length === 0 && <p class="menu__note">The menu isn’t posted here yet.{site.phone && <Fragment> Call <a href={tel(site.phone)}>{phone}</a> to ask what we’re serving.</Fragment>}</p>}
+			{
+				menus.map((menu) => (
+					<section class="menu__part" id={menu.id} aria-labelledby={`${menu.id}-heading`}>
+						<h2 id={`${menu.id}-heading`}>{menu.data.name}</h2>
+						{menu.data.note && <p class="menu__note">{menu.data.note}</p>}
+						<Courses menu={menu} />
+					</section>
+				))
+			}
+		</div>
+	</div>
+</Base>

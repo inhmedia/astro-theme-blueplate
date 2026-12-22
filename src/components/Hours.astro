@@ -1,0 +1,28 @@
+---
+/** The week's hours, then days closed. The script marks today and takes away closures that have passed. */
+import { week } from '../lib/content';
+import { site } from '../lib/settings';
+import { closureText, hoursText, weekdays } from '../lib/text';
+
+const closures = [...site.closures].sort((a, b) => a.from.localeCompare(b.from));
+---
+
+<table class="hours num">
+	<tbody>
+		{
+			weekdays.map((name, day) => (
+				<tr>
+					<th scope="row">{name}</th>
+					<td>{hoursText(week[day]!, site.clock).map((text) => <Fragment><span>{text}</span>{' '}</Fragment>)}</td>
+				</tr>
+			))
+		}
+	</tbody>
+</table>
+{
+	closures.length > 0 && (
+		<ul class="closures">
+			{closures.map((closure) => <li data-last={closure.to ?? closure.from}>{closureText(closure, site.locale)}</li>)}
+		</ul>
+	)
+}

@@ -1,0 +1,22 @@
+---
+/** Links to menus on the menu page. */
+import type { Menu } from '../lib/content';
+import { menuPath } from '../lib/schema';
+import { href } from '../lib/urls';
+
+interface Props {
+	menus: Menu[];
+	label: string;
+	/** Print the label above the links. Otherwise only screen readers get it. */
+	show?: boolean;
+}
+
+const { menus, label, show = false } = Astro.props;
+---
+
+<nav class="jump" aria-label={label}>
+	{show && <h3>{label}</h3>}
+	<ul>
+		{menus.map((menu) => <li><a class="btn btn--line" href={show ? href(menuPath(menu)) : `#${menu.id}`}>{menu.data.name}</a></li>)}
+	</ul>
+</nav>

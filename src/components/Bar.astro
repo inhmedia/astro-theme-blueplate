@@ -1,0 +1,20 @@
+---
+/** Links to call, see the menu and get directions, at the bottom of the screen on phones. */
+import { getMenus } from '../lib/content';
+import { site } from '../lib/settings';
+import { tel } from '../lib/text';
+import { href } from '../lib/urls';
+
+interface Props {
+	home: boolean;
+}
+
+const { home } = Astro.props;
+const toMenu = home && (await getMenus()).length ? '#menu' : href('/menu/');
+---
+
+<nav class="bar" aria-label="Quick links">
+	{site.phone && <Fragment><a href={tel(site.phone)}>Call</a>{' '}</Fragment>}
+	<a href={toMenu}>Menu</a>{' '}
+	<a href={site.mapUrl ?? (home ? '#find' : href('/#find'))}>Directions</a>
+</nav>

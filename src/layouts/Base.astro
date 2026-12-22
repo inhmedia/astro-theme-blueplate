@@ -1,0 +1,46 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/components.css';
+import { Font } from 'astro:assets';
+import Bar from '../components/Bar.astro';
+import Counter from '../components/Counter.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Seo, { type Props as SeoProps } from '../components/Seo.astro';
+import { site } from '../lib/settings';
+import { href } from '../lib/urls';
+
+interface Props extends SeoProps {
+	/** The home page has the name in its H1, and its own menu to skip to. */
+	home?: boolean;
+}
+
+const { home = false, ...seo } = Astro.props;
+const toMenu = home && seo.menus?.length;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		{/* The files for other alphabets load only on pages that use their letters. */}
+		<Font cssVariable="--font-besley" preload={[{ subset: 'latin' }]} />
+		<Font cssVariable="--font-libre-franklin" preload={[{ subset: 'latin' }]} />
+		<Seo {...seo} />
+		<link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+		<link rel="sitemap" href={href('/sitemap-index.xml')} />
+		<meta name="generator" content={Astro.generator} />
+	</head>
+	<body>
+		<a class="skip" href={toMenu ? '#menu' : '#main'}>{toMenu ? 'Skip to the menu' : 'Skip to the content'}</a>
+		<Header home={home} />
+		<main id="main">
+			<slot />
+		</main>
+		<Counter />
+		<Footer />
+		<Bar home={home} />
+	</body>
+</html>

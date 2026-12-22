@@ -1,0 +1,17 @@
+---
+/** What the marks on these menus mean, and the note that follows. */
+import { marksIn, type Menu } from '../lib/content';
+import { site } from '../lib/settings';
+
+interface Props {
+	menus: Menu[];
+}
+
+const marks = marksIn(Astro.props.menus);
+---
+
+{(marks.length > 0 || site.menuNote) && (
+	<p class="menu__key">
+		{marks.map(({ code, label }, i) => <Fragment><b>{code}</b>{` ${label}${i < marks.length - 1 ? ', ' : '. '}`}</Fragment>)}{site.menuNote}
+	</p>
+)}

@@ -1,0 +1,58 @@
+---
+/**
+ * The name, the open line and the plates. This is what the page says on any
+ * day. src/scripts/today.ts then picks today's plate and says if it's open.
+ */
+import { getMeals, getMenus, week } from '../lib/content';
+import { site } from '../lib/settings';
+import { summary, tel } from '../lib/text';
+import { href } from '../lib/urls';
+import Plate from './Plate.astro';
+
+const meals = await getMeals();
+const plates = meals.week.length + meals.dates.length;
+const settings = JSON.stringify({ week, closures: site.closures, timeZone: site.timeZone, clock: site.clock, locale: site.locale }).replace(/</g, '\\u003c');
+---
+
+{/* Runs before the plates are drawn, so the list doesn't show first and then change. If today.ts doesn't finish, the list comes back. */}
+{plates > 0 && (
+	<script is:inline>
+		if ('noModule' in HTMLScriptElement.prototype) {
+			const { classList } = document.documentElement;
+			classList.add('js');
+			addEventListener('load', () => classList.contains('ready') || classList.remove('js'));
+		}
+	</script>
+)}
+<section class:list={['today', 'wrap', !plates && !site.dish && 'today--solo']}>
+	<div>
+		<h1>{site.title}</h1>
+		<p class="state" id="state">{site.hoursSummary ?? summary(week)}</p>
+		{site.intro && <p class="today__where">{site.intro}</p>}
+		<p class="actions">
+			{(await getMenus()).length > 0 && <Fragment><a class="btn" href="#menu">See the menu</a>{' '}</Fragment>}
+			{site.order && <Fragment><a class="btn btn--line" href={href(site.order)}>Order online</a>{' '}</Fragment>}
+			{site.reserve && <Fragment><a class="btn btn--line" href={href(site.reserve)}>Book a table</a>{' '}</Fragment>}
+			{site.phone && <a class="btn btn--line" href={tel(site.phone)}>Call {site.phoneShown ?? site.phone}</a>}
+		</p>
+		{
+			meals.week.length > 0 && (
+				<div class="week">
+					<p id="week-label">{site.specials.week}</p>
+					<div role="group" aria-labelledby="week-label">
+						{meals.week.map((meal) => (
+							<button class="day" type="button" data-day={meal.day} aria-label={meal.name}>
+								{meal.name.slice(0, 3)}
+							</button>
+						))}
+					</div>
+				</div>
+			)
+		}
+	</div>
+	{(plates > 0 || site.dish) && <Plate {...meals} dish={meals.week.length ? undefined : site.dish} />}
+</section>
+<script is:inline type="application/json" id="hours-data" set:html={settings} />
+<script>
+	import '../scripts/today.ts';
+</script>

@@ -1,0 +1,30 @@
+---
+import { site } from '../lib/settings';
+import { href } from '../lib/urls';
+
+interface Props {
+	home: boolean;
+}
+
+const { home } = Astro.props;
+const { address, groups, nav } = site;
+const place = site.place ?? `${address.street}, ${address.locality}`;
+const links = [
+	{ label: 'Menu', href: '/menu/' },
+	{ label: 'Hours', href: home ? '#hours' : '/#hours' },
+	{ label: 'Find us', href: home ? '#find' : '/#find' },
+	...(groups ? [{ label: groups.title, href: home ? '#groups' : '/#groups' }] : []),
+	...nav,
+];
+const here = (link: string) => href(link) === Astro.url.pathname;
+---
+
+<header class="top wrap">
+	<div class="top__place">
+		{!home && <Fragment><a class="top__name" href={href('/')}>{site.title}</a>{' '}</Fragment>}
+		<span>{place}</span>
+	</div>
+	<nav aria-label="Main">
+		{links.map((link) => <Fragment><a href={href(link.href)} aria-current={here(link.href) ? 'page' : undefined}>{link.label}</a>{' '}</Fragment>)}
+	</nav>
+</header>

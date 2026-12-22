@@ -1,0 +1,54 @@
+---
+/**
+ * The blue plate. Without the script, the plates are a list of days. With it,
+ * one of them shows on the plate. The names have fixed places there, so a long
+ * one is set smaller: see fit() in src/lib/plates.ts.
+ */
+import type { Meal } from '../lib/content';
+import { fit, isLong, type Plate, unbroken } from '../lib/plates.ts';
+import { price } from '../lib/prices.ts';
+import { site } from '../lib/settings';
+
+interface Props {
+	week: Meal[];
+	dates: Meal[];
+	/** The one dish from the settings, for days with no plate. */
+	dish?: Plate;
+}
+
+const { week, dates, dish } = Astro.props;
+const changes = week.length + dates.length > 0;
+const meals: Partial<Meal>[] = [...week, ...dates, ...(dish ? [{ plate: dish, name: changes ? 'Other days' : undefined }] : [])];
+const size = (name: string, part: 'main' | 'left' | 'right') => `--fit: ${fit(name, part, isLong(name, part === 'main' ? part : 'side'))}`;
+const cost = (plate: Plate) => `${site.currency.symbol}${price(plate.price, site.currency)[0]!.text}`;
+---
+
+<div class:list={['plate', changes && 'plate--week']} id="plate">
+	<svg viewBox="0 0 200 200" aria-hidden="true">
+		<circle cx="98" cy="98" r="96" fill="var(--color-plate)"></circle>
+		<circle cx="98" cy="98" r="91" fill="none" stroke="var(--color-china)" stroke-width="1.6"></circle>
+		<circle cx="98" cy="98" r="87.5" fill="none" stroke="var(--color-china)" stroke-width="0.6"></circle>
+		<g fill="var(--color-well)" stroke="var(--color-plate-rim)" stroke-width="1.5" stroke-linejoin="round">
+			<path d="M22 93a4 4 0 0 1-4-4.600A81 81 0 0 1 178 88.400a4 4 0 0 1-4 4.600z"></path>
+			<path d="M22 103h68a4 4 0 0 1 4 4v68a4 4 0 0 1-4.600 4A81 81 0 0 1 18 107.600a4 4 0 0 1 4-4.600z"></path>
+			<path d="M174 103h-68a4 4 0 0 0-4 4v68a4 4 0 0 0 4.600 4A81 81 0 0 0 178 107.600a4 4 0 0 0-4-4.600z"></path>
+		</g>
+		<circle cx="170" cy="170" r="31" fill="var(--color-sky)"></circle>
+		<circle cx="170" cy="170" r="29.5" fill="var(--color-china)"></circle>
+		<circle cx="170" cy="170" r="26.5" fill="none" stroke="var(--color-red)" stroke-width="0.9"></circle>
+		<circle cx="170" cy="170" r="24" fill="var(--color-coffee)"></circle>
+	</svg>
+	<h2 class="plate__title">{site.specials.title}</h2>
+	<ul>
+		{
+			meals.map(({ plate, name, day, date, shown }) => plate && (
+				<li class:list={['plate__meal', !changes && 'is-on']} data-day={day} data-date={date} data-dish={plate === dish ? true : undefined}>
+					{name && <p class="plate__day">{name}{shown && <span>, {shown}</span>}</p>}
+					<h3 class:list={['plate__name', 'plate__name--main', isLong(plate.main, 'main') && 'plate__name--long']} style={size(plate.main, 'main')}>{unbroken(plate.main)}</h3>
+					<p class:list={['plate__sides', plate.sides.some((side) => isLong(side, 'side')) && 'plate__sides--long']}><span class="plate__name plate__name--a" style={size(plate.sides[0], 'left')}>{unbroken(plate.sides[0])}</span><span class="plate__comma">, </span><span class="plate__name plate__name--b" style={size(plate.sides[1], 'right')}>{unbroken(plate.sides[1])}</span></p>
+					<p class="plate__cup"><span><b style={`--fit: ${fit(cost(plate), 'price', isLong(plate.with ?? '', 'with'))}`}>{cost(plate)}</b>{plate.with && ` with ${plate.with}`}</span></p>
+				</li>
+			))
+		}
+	</ul>
+</div>

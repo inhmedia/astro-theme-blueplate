@@ -1,0 +1,60 @@
+name: Breakfast and lunch
+order: 1
+sections:
+  - name: Eggs
+    note: Until 11, with toast and home fries
+    items:
+      - name: Two eggs any way
+        price: 8.50
+        marks: [V, GF]
+      - name: Mushroom and Swiss omelet
+        price: 11.00
+        marks: [V, GF]
+        description: Three eggs, thyme butter.
+      - name: Corned beef hash
+        price: 13.00
+        marks: [GF]
+        description: Made here on Wednesdays.
+      - name: Biscuits and sausage gravy
+        price: 10.50
+  - name: Griddle
+    note: All day
+    items:
+      - name: Buttermilk short stack
+        price: 9.00
+        marks: [V]
+      - name: Cornmeal pancakes
+        price: 9.50
+        marks: [V, GF]
+        description: Sorghum syrup, salted butter.
+      - name: Thick-cut French toast
+        price: 10.00
+        marks: [V]
+  - name: Sandwiches
+    note: On white, wheat or rye, with slaw or fries
+    items:
+      - name: Patty melt
+        price: 13.50
+        description: Grilled onion and Swiss on rye.
+      - name: Grilled cheese and tomato soup
+        price: 11.50
+        marks: [V]
+      - name: Chicken salad club
+        price: 13.00
+      - name: Fried green tomato BLT
+        price: 12.50
+  - name: Pie and coffee
+    note: Baked every morning
+    items:
+      - name: Sour cherry
+        price: 6.50
+        marks: [V]
+      - name: Buttermilk
+        price: 6.00
+        marks: [V]
+      - name: Coconut cream
+        price: 6.50
+        marks: [V]
+        soldOut: true
+      - name: Bottomless coffee
+        price: 3.25

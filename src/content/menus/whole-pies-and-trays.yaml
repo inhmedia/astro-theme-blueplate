@@ -1,0 +1,28 @@
+name: Whole pies and trays
+note: Order by phone two days ahead and pick up at the counter
+order: 3
+sections:
+  - name: Whole pies
+    note: Nine inches, eight slices
+    items:
+      - name: Sour cherry pie
+        price: 32.00
+        marks: [V]
+      - name: Buttermilk pie
+        price: 28.00
+        marks: [V]
+      - name: Coconut cream pie
+        price: 32.00
+        marks: [V]
+  - name: Trays
+    note: Each serves ten
+    items:
+      - name: Chicken salad sandwiches
+        price: 75.00
+        description: Twenty halves on white and wheat.
+      - name: Ham and biscuits
+        price: 85.00
+        description: Twenty biscuits, mustard butter.
+      - name: Cabbage slaw tray
+        price: 24.00
+        marks: [V, GF]

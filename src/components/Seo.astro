@@ -1,0 +1,111 @@
+---
+/** The head of every page: title, description, robots, canonical address, Open Graph, Twitter card and structured data. */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { getMenus, type Menu } from '../lib/content';
+import { breadcrumbNode, type Crumb, menuNode, restaurantNode, websiteNode } from '../lib/schema';
+import { site } from '../lib/settings';
+import { excerpt } from '../lib/text';
+import { absolute } from '../lib/urls';
+
+export interface Props {
+	/** Printed as "{title} | {restaurant}", unless that passes 60 characters. */
+	title: string;
+	/** The title tag of the home page, unless it passes 60 characters. */
+	fullTitle?: string;
+	/** The first paragraph of `body`, or the site's description, if left out. */
+	description?: string;
+	body?: string;
+	image?: ImageMetadata;
+	imageAlt?: string;
+	noindex?: boolean;
+	/** False for a page that has no address of its own, such as the 404. */
+	canonical?: boolean;
+	pageType?: 'WebPage' | 'AboutPage';
+	breadcrumbs?: Crumb[];
+	/** The menus whose dishes are on this page. */
+	menus?: Menu[];
+}
+
+const { title, fullTitle, description, body, image, imageAlt, noindex = false, canonical = true, pageType = 'WebPage', breadcrumbs = [], menus = [] } = Astro.props;
+
+const origin = Astro.site ?? new URL(site.url);
+// Astro calls the 404 page /404/, an address that doesn't exist. It's built as /404.html.
+const address = new URL(Astro.url.pathname.replace(/\/404\/?$/, '/404.html'), origin).toString();
+
+const longTitle = fullTitle ?? `${title} | ${site.title}`;
+const pageTitle = [...longTitle].length <= 60 ? longTitle : title;
+const metaDescription = description ?? excerpt(body) ?? site.description;
+
+/** A copy of a picture for shared links, 1200 by 630. A smaller picture is cropped to the same shape, not enlarged. */
+async function shared(picture: ImageMetadata) {
+	const scale = Math.min(1, picture.width / 1200, picture.height / 630);
+	const [width, height] = [Math.max(1, Math.round(1200 * scale)), Math.max(1, Math.round(630 * scale))];
+	const resized = await getImage({ src: picture, width, height, fit: 'cover', format: 'jpg', quality: 82 });
+	return { url: new URL(resized.src, origin).toString(), width, height };
+}
+
+// The site's picture. One in src/assets/ is published as a copy, without its camera or location data.
+const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*.{jpg,jpeg,png,webp,avif,gif,tif,tiff,JPG,JPEG,PNG,WEBP}', { eager: true });
+const own = assets[`/src/assets${site.defaultImage.src}`]?.default;
+// One in public/ is used as it is, with its own size, which the integration in astro.config.mjs reads. Any other
+// address is used as it is, with no size.
+const asIs: { width: number; height: number } | null = import.meta.env.BLUEPLATE_SITE_PICTURE_SIZE;
+const sitePicture: { url: string; width?: number; height?: number } = own ? await shared(own) : { url: absolute(site.defaultImage.src, origin), ...asIs };
+let { url: ogImage, width: ogWidth, height: ogHeight } = sitePicture;
+let ogAlt = site.defaultImage.alt;
+if (image) {
+	({ url: ogImage, width: ogWidth, height: ogHeight } = await shared(image));
+	ogAlt = imageAlt ?? title;
+}
+
+const all = await getMenus();
+const shown = all.filter((menu) => menus.some(({ id }) => id === menu.id));
+const website = websiteNode(origin);
+const restaurant = restaurantNode(all, shown, origin, sitePicture.url);
+const graph = [
+	website,
+	restaurant,
+	{
+		'@type': pageType,
+		'@id': `${address}#webpage`,
+		url: address,
+		name: pageTitle,
+		description: metaDescription,
+		inLanguage: site.locale,
+		isPartOf: { '@id': website['@id'] },
+		about: { '@id': restaurant['@id'] },
+		primaryImageOfPage: { '@type': 'ImageObject', url: ogImage },
+		...(breadcrumbs.length && { breadcrumb: { '@id': `${address}#breadcrumb` } }),
+	},
+	...(breadcrumbs.length ? [breadcrumbNode(address, breadcrumbs, origin)] : []),
+	...shown.map((menu) => menuNode(menu, origin)),
+];
+// Escape "<" so no text in the data can close the script element.
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+
+<title>{pageTitle}</title>
+<meta name="description" content={metaDescription} />
+{noindex && <meta name="robots" content="noindex" />}
+{canonical && <link rel="canonical" href={address} />}
+<meta name="author" content={site.author?.name ?? site.title} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.title} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={metaDescription} />
+{canonical && <meta property="og:url" content={address} />}
+<meta property="og:locale" content={site.locale.replace('-', '_')} />
+<meta property="og:image" content={ogImage} />
+{ogWidth && <meta property="og:image:width" content={String(ogWidth)} />}
+{ogHeight && <meta property="og:image:height" content={String(ogHeight)} />}
+<meta property="og:image:alt" content={ogAlt} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={metaDescription} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={ogAlt} />
+
+<script is:inline type="application/ld+json" set:html={jsonLd} />

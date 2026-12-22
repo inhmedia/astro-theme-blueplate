@@ -1,0 +1,52 @@
+---
+import Courses from '../components/Courses.astro';
+import FindUs from '../components/FindUs.astro';
+import Hours from '../components/Hours.astro';
+import Jump from '../components/Jump.astro';
+import Key from '../components/Key.astro';
+import Today from '../components/Today.astro';
+import Base from '../layouts/Base.astro';
+import { getMenus } from '../lib/content';
+import { site } from '../lib/settings';
+import { tel } from '../lib/text';
+
+const [menu, ...others] = await getMenus();
+---
+
+<Base title={site.title} fullTitle={site.tagline ? `${site.title}: ${site.tagline}` : site.title} description={site.description} menus={menu && [menu]} home>
+	<Today />
+	{
+		menu && (
+			<section class="menu" id="menu" aria-labelledby="menu-heading">
+				<div class="wrap">
+					<div class="menu__head">
+						<h2 id="menu-heading">Menu</h2>
+						<Key menus={[menu]} />
+					</div>
+					{menu.data.note && <p class="menu__note">{menu.data.note}</p>}
+					<Courses menu={menu} />
+					{others.length > 0 && <Jump menus={others} label="More menus" show />}
+				</div>
+			</section>
+		)
+	}
+	<section class:list={['visit', 'wrap', !site.groups && 'visit--two']}>
+		<div id="hours">
+			<h2>Hours</h2>
+			<Hours />
+		</div>
+		<div id="find">
+			<h2>Find us</h2>
+			<FindUs />
+		</div>
+		{
+			site.groups && (
+				<div id="groups">
+					<h2>{site.groups.title}</h2>
+					<p>{site.groups.message}</p>
+					{site.phone && <p class="big"><a href={tel(site.phone)}>{site.phoneShown ?? site.phone}</a></p>}
+				</div>
+			)
+		}
+	</section>
+</Base>

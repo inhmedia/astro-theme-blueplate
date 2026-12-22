@@ -1,0 +1,58 @@
+name: Friday supper
+note: Fridays from 3 pm to 8 pm
+order: 2
+sections:
+  - name: Soup and salad
+    note: With saltines
+    items:
+      - name: Navy bean soup
+        price: Cup 4.00, Bowl 6.50
+        marks: [GF]
+        description: Ham hock, onion and bay.
+      - name: Tomato soup
+        price: Cup 4.00, Bowl 6.50
+        marks: [V]
+      - name: Wedge salad
+        price: 8.00
+        marks: [GF]
+        description: Iceberg, bacon, blue cheese dressing.
+  - name: Plates
+    note: With two sides and a roll
+    items:
+      - name: Fried lake perch
+        price: Market price
+        description: Half a pound, with tartar sauce.
+      - name: Half roast chicken
+        price: 18.50
+        marks: [GF]
+        description: Lemon and black pepper.
+      - name: Country fried steak
+        price: 17.00
+        description: White gravy.
+      - name: Stuffed peppers
+        price: 14.50
+        marks: [V, GF]
+        description: Rice, corn and cheddar.
+  - name: Sides
+    note: Any of these with a plate, or on their own
+    items:
+      - name: Buttered greens
+        price: 3.75
+        marks: [V, GF]
+      - name: Mashed potato
+        price: 3.75
+        marks: [V, GF]
+      - name: Cabbage slaw
+        price: 3.75
+        marks: [V, GF]
+      - name: Hand-cut fries
+        price: 3.75
+        marks: [V]
+  - name: Drinks
+    items:
+      - name: Iced tea
+        price: 2.75
+      - name: Root beer
+        price: 3.50
+      - name: Bottomless coffee
+        price: 3.25

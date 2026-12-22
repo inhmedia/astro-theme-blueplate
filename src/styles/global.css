@@ -1,0 +1,49 @@
+/* Reset, type and the few classes every page uses. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--color-sky); color: var(--color-ink); font: 400 var(--text-md)/1.5 var(--font-body); }
+h1, h2, h3, p, ol, ul, dl, dd, dt, table { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 800; line-height: 1.08; letter-spacing: -0.015em; overflow-wrap: anywhere; min-width: 0; text-wrap: balance; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--color-red); outline-offset: 3px; border-radius: 4px; }
+
+.skip { position: absolute; left: var(--gutter); top: -5rem; background: var(--color-ink); color: var(--color-china); padding: var(--space-xs) var(--space-md); z-index: 5; }
+.skip:focus { top: var(--space-sm); }
+/* For screen readers only */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+/* On a phone held sideways, the notch may need more room than the gutter. */
+.wrap { max-width: 90rem; margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
+
+/* Text from Markdown */
+.prose { max-width: 42rem; min-width: 0; }
+.prose > * + * { margin-top: var(--space-md); }
+.prose > h2 { font-size: var(--text-xl); color: var(--color-red); }
+.prose > h3 { font-size: var(--text-lg); }
+.prose > * + h2 { margin-top: var(--space-2xl); }
+.prose > * + h3 { margin-top: var(--space-xl); }
+.prose > :is(h2, h3) + * { margin-top: var(--space-sm); }
+.prose :is(ul, ol) { padding-left: 1.25rem; display: grid; gap: var(--space-xs); }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li::marker { color: var(--color-plate); font-weight: 600; }
+.prose strong { font-weight: 600; }
+.prose blockquote { margin: 0; padding-inline: var(--space-lg); color: var(--color-muted); }
+.prose hr { border: 0; border-top: 6px double var(--color-plate); margin-block: var(--space-xl); }
+.prose code { font-size: 0.9em; overflow-wrap: anywhere; }
+.prose pre { overflow-x: auto; padding: var(--space-md); }
+.table-scroll { overflow-x: auto; }
+.prose table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums lining-nums; }
+.prose :is(th, td) { text-align: left; vertical-align: baseline; padding: var(--space-xs) var(--space-md) var(--space-xs) 0; border-bottom: 1px solid var(--color-rule); }
+.prose :is(th, td):first-child { width: 50%; }
+.prose th { font-weight: 600; border-bottom: 2px solid var(--color-ink); }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

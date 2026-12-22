@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://netties.example/sitemap-index.xml

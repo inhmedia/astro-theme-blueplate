@@ -1,0 +1,44 @@
+---
+/** The sections of one menu, in two columns where there's room. */
+import type { Menu } from '../lib/content';
+import { price } from '../lib/prices.ts';
+import { site } from '../lib/settings';
+
+interface Props {
+	menu: Menu;
+}
+
+const { sections } = Astro.props.menu.data;
+/** What a dish's marks mean, for screen readers. */
+const meaning = (marks: string[]) => marks.map((mark) => site.marks.find(({ code }) => code === mark)!.label).join(', ');
+---
+
+<div class="menu__cols">
+	{
+		sections.map((section) => (
+			<section class="course">
+				<h3>{section.name}</h3>
+				{section.note && <p class="course__note">{section.note}</p>}
+				<ul>
+					{section.items.map((dish) => (
+						<li class:list={['dish', dish.soldOut && 'is-gone']}>
+							<div class="dish__line">
+								<span class="dish__name">{dish.name}</span>{' '}
+								{dish.marks.length > 0 && <Fragment><span class="mark"><span aria-hidden="true">{dish.marks.join(', ')}</span> <span class="sr">{meaning(dish.marks)}</span></span>{' '}</Fragment>}
+								<span class="dish__end">
+									<i></i>
+									{dish.soldOut ? <span class="gone">Sold out</span> : (
+										<span class="dish__price num">
+											{price(dish.price, site.currency).map(({ label, text }) => <Fragment><span>{label && <small>{label} </small>}{text}</span>{' '}</Fragment>)}
+										</span>
+									)}
+								</span>
+							</div>
+							{dish.description && <p>{dish.description}</p>}
+						</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
+</div>

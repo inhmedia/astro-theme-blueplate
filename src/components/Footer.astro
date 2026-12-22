@@ -1,0 +1,18 @@
+---
+import { site } from '../lib/settings';
+import { href } from '../lib/urls';
+
+const links = [...(site.giftCards ? [{ label: 'Gift cards', href: site.giftCards }] : []), ...site.footer];
+/** The header hides its links on phones, so the extra ones are here too. */
+const nav = site.nav.filter((link) => !links.some(({ label, href }) => label === link.label && href === link.href));
+---
+
+<footer class="foot">
+	<div class="wrap">
+		<span>{site.copyright}</span>{' '}
+		{nav.map((link) => <Fragment><a class="foot__nav" href={href(link.href)}>{link.label}</a>{' '}</Fragment>)}
+		{links.map((link) => <Fragment><a href={href(link.href)}>{link.label}</a>{' '}</Fragment>)}
+		{site.social.map((link) => <Fragment><a href={link.href} rel="me">{link.label}</a>{' '}</Fragment>)}
+		{site.credit && <a class="foot__credit" href="https://pixelraider.com/themes/blueplate/" rel="nofollow">Theme: Blueplate by PixelRaider</a>}
+	</div>
+</footer>

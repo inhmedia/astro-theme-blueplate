@@ -1,0 +1,42 @@
+# The daily plates. A day without one gets no button.
+# Each needs `main`, two `sides` and a `price`. `with` is what comes with it.
+week:
+  mon:
+    main: Pot roast and gravy
+    sides: [Buttered greens, Mashed potato]
+    price: 14.50
+    with: coffee
+  tue:
+    main: Glazed meatloaf
+    sides: [Green beans, Corn pudding]
+    price: 13.50
+    with: coffee
+  wed:
+    main: Chicken and dumplings
+    sides: [Buttered carrots, Cabbage slaw]
+    price: 13.50
+    with: coffee
+  thu:
+    main: Smothered pork chop
+    sides: [Stewed collards, Rice and gravy]
+    price: 15.00
+    with: coffee
+  fri:
+    main: Cornmeal fried catfish
+    # \u00AD is a soft hyphen: where the word may break if it doesn't fit.
+    sides: ["Hush\u00ADpuppies", Cabbage slaw]
+    price: 15.50
+    with: coffee
+  sat:
+    main: Hot turkey sandwich
+    sides: [Cranberry relish, Hand-cut fries]
+    price: 14.00
+    with: coffee
+
+# A plate for one date replaces that weekday's. Past dates do nothing, so they can stay.
+dates:
+  "2026-12-24":
+    main: Baked ham and raisin sauce
+    sides: [Scalloped potatoes, Green beans]
+    price: 16.00
+    with: coffee

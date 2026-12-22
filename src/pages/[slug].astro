@@ -1,0 +1,55 @@
+---
+/** Standalone pages from src/content/pages/, served at /{file name}/. */
+import type { GetStaticPaths } from 'astro';
+import { type CollectionEntry, render } from 'astro:content';
+import FindUs from '../components/FindUs.astro';
+import Hours from '../components/Hours.astro';
+import Base from '../layouts/Base.astro';
+import { getPages } from '../lib/content';
+import { site } from '../lib/settings';
+import { tel } from '../lib/text';
+
+export const getStaticPaths = (async () => {
+	const pages = await getPages();
+	for (const { id } of pages) {
+		if (['menu', '404', 'index'].includes(id) || id.includes('/')) throw new Error(`src/content/pages/${id}: this name can't be used for a page. ${id.includes('/') ? 'Keep pages in one folder.' : 'The theme already has a page there.'}`);
+	}
+	return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	page: CollectionEntry<'pages'>;
+}
+
+const { id, body, data } = Astro.props.page;
+const { Content } = await render(Astro.props.page);
+---
+
+<Base
+	title={data.title}
+	description={data.description}
+	body={body}
+	image={data.image}
+	imageAlt={data.imageAlt}
+	noindex={data.noindex}
+	pageType={data.about ? 'AboutPage' : 'WebPage'}
+	breadcrumbs={[{ name: site.title, path: '/' }, { name: data.title, path: `/${id}/` }]}
+>
+	<div class="menu">
+		<div class="wrap">
+			<div class="menu__head">
+				<h1>{data.heading ?? data.title}</h1>
+			</div>
+			<div class="page">
+				<div class="prose"><Content /></div>
+				<aside class="page__side" aria-label="Hours and address">
+					<h2>Hours</h2>
+					<Hours />
+					<h2>Find us</h2>
+					<FindUs />
+					{site.phone && <p class="big"><a href={tel(site.phone)}>{site.phoneShown ?? site.phone}</a></p>}
+				</aside>
+			</div>
+		</div>
+	</div>
+</Base>

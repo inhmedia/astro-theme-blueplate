@@ -1,0 +1,58 @@
+/*
+ * Blueplate design tokens. Every color, font and size in the theme comes from
+ * here. The drawings use the same colors, so a new palette changes them too.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Page */
+  --color-sky: oklch(90% 0.04 228); /* background */
+  --color-sky-2: oklch(84% 0.055 230); /* day buttons */
+  --color-china: oklch(98.5% 0.006 228); /* the menu, and text on dark colors */
+  --color-rule: oklch(82% 0.025 235);
+  --color-ink: oklch(24% 0.06 255);
+  --color-muted: oklch(42% 0.045 250); /* 5.9:1 on sky, 8:1 on china */
+
+  /* The plate */
+  --color-plate: oklch(56% 0.105 241);
+  --color-plate-rim: oklch(66% 0.095 238);
+  --color-well: oklch(47% 0.105 244); /* also the dietary marks */
+
+  /* Red: buttons, menu sections and the counter */
+  --color-red: oklch(51% 0.19 27);
+  --color-red-2: oklch(45% 0.175 27);
+
+  /* The rest of the counter */
+  --color-coffee: oklch(30% 0.045 45);
+  --color-chrome: oklch(74% 0.018 240);
+  --color-chrome-2: oklch(60% 0.02 240);
+  --color-crust: oklch(70% 0.1 66);
+
+  /* --font-besley and --font-libre-franklin are set where the fonts are loaded. */
+  --font-display: var(--font-besley), Rockwell, Georgia, serif;
+  --font-body: var(--font-libre-franklin), "Franklin Gothic Medium", Arial, sans-serif;
+  /* The size of the names on the plate. Lower it if your display font is wider than Besley. */
+  --plate-type: 1;
+
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+  --text-2xl: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --text-name: clamp(2.5rem, 1.4rem + 5.6vw, 6.25rem);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-short: 130ms;
+}

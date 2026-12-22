@@ -1,0 +1,9 @@
+---
+import { site } from '../lib/settings';
+
+const { address, addressLine, directions, mapUrl } = site;
+---
+
+<p class="big">{addressLine ?? `${address.street}, ${address.locality}`}</p>
+{directions && <p>{directions}</p>}
+{mapUrl && <p><a href={mapUrl}>Get directions</a></p>}
